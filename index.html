@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Festive Greetings</title>
+    <style>
+        /* --- General Reset & Layout --- */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: #050505;
+            background-image: radial-gradient(circle at center, #1a0b00 0%, #000000 100%);
+            color: white;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow-x: hidden;
+            position: relative;
+            /* Ad ke liye neeche thodi jagah chodi hai taaki card ad ke peeche na chupe mobile me */
+            padding-bottom: 60px; 
+        }
+
+        /* --- Canvas for Fireworks --- */
+        #canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        /* --- Main Card Container --- */
+        .container {
+            background: rgba(20, 20, 20, 0.85);
+            backdrop-filter: blur(10px);
+            border: 2px solid #ffd700;
+            border-radius: 20px;
+            padding: 30px 20px;
+            width: 90%;
+            max-width: 500px;
+            text-align: center;
+            position: relative;
+            z-index: 10;
+            box-shadow: 0 0 30px rgba(255, 165, 0, 0.3), inset 0 0 20px rgba(0, 0, 0, 0.5);
+            animation: float 6s ease-in-out infinite;
+        }
+
+        /* --- Image Styling --- */
+        .god-img {
+            width: 100%;
+            max-width: 350px;
+            height: auto;
+            border-radius: 15px;
+            border: 3px solid #ffaa00;
+            box-shadow: 0 0 20px #ffaa00;
+            margin-bottom: 20px;
+            animation: pulse-glow 3s infinite alternate;
+        }
+
+        /* --- Text Styling --- */
+        h1 {
+            font-size: 2rem;
+            margin-bottom: 25px;
+            color: #fff;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            line-height: 1.3;
+            text-shadow: 
+                0 0 5px #fff,
+                0 0 10px #fff,
+                0 0 20px #ff00de,
+                0 0 30px #ff00de,
+                0 0 40px #ff00de;
+            animation: neon-flicker 2s infinite alternate;
+        }
+
+        /* --- Input Section --- */
+        .input-group {
+            margin-top: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            align-items: center;
+        }
+
+        input[type="text"] {
+            width: 80%;
+            padding: 12px;
+            border-radius: 25px;
+            border: 2px solid #ffaa00;
+            background: #222;
+            color: #fff;
+            font-size: 1rem;
+            outline: none;
+            text-align: center;
+            transition: 0.3s;
+        }
+
+        input[type="text"]:focus {
+            box-shadow: 0 0 15px #ffaa00;
+            background: #333;
+        }
+
+        button {
+            padding: 12px 30px;
+            border-radius: 25px;
+            border: none;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .btn-ok {
+            background: linear-gradient(45deg, #ff00cc, #3333ff);
+            color: white;
+            box-shadow: 0 0 10px rgba(255, 0, 204, 0.5);
+            width: 50%;
+        }
+
+        .btn-ok:active {
+            transform: scale(0.95);
+        }
+
+        /* --- Share Section --- */
+        #share-section {
+            display: none;
+            margin-top: 25px;
+            padding-top: 20px;
+            border-top: 1px solid rgba(255, 255, 255, 0.2);
+            animation: slideDown 0.5s ease-out;
+        }
+
+        .share-link-box {
+            background: #000;
+            color: #0f0;
+            font-family: monospace;
+            margin-bottom: 15px;
+            cursor: copy;
+        }
+
+        .btn-whatsapp {
+            background-color: #25D366;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            width: 80%;
+            margin: 0 auto;
+            text-decoration: none;
+            padding: 12px;
+            border-radius: 25px;
+            font-weight: bold;
+            box-shadow: 0 4px 15px rgba(37, 211, 102, 0.4);
+        }
+
+        .btn-whatsapp:hover {
+            background-color: #20bd5a;
+            transform: translateY(-2px);
+        }
+
+        .icon-wa {
+            width: 24px;
+            height: 24px;
+            fill: white;
+        }
+
+        /* --- ADVERTISING CONTAINER STYLE (NEW) --- */
+        .bottom-ad-container {
+            position: fixed;   /* Screen par chipka rahega */
+            bottom: 0;         /* Niche rahega */
+            left: 0;
+            width: 100%;       /* Puri chaudai */
+            display: flex;
+            justify-content: center; /* Center mein layega */
+            align-items: center;
+            z-index: 9999;     /* Sabse upar dikhega */
+            background: rgba(0,0,0,0.8); /* Optional: Ad ke piche thoda dark background */
+            padding: 5px 0;
+        }
+
+        /* --- Animations --- */
+        @keyframes neon-flicker {
+            0%, 19%, 21%, 23%, 25%, 54%, 56%, 100% {
+                text-shadow: 0 0 5px #fff, 0 0 10px #fff, 0 0 20px #ff00de, 0 0 30px #ff00de, 0 0 40px #ff00de;
+            }
+            20%, 24%, 55% { text-shadow: none; }
+        }
+
+        @keyframes pulse-glow {
+            0% { box-shadow: 0 0 15px #ffaa00; }
+            100% { box-shadow: 0 0 35px #ffaa00, 0 0 10px #ff0000; }
+        }
+
+        @keyframes slideDown {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @media (max-width: 400px) {
+            h1 { font-size: 1.5rem; }
+            .container { width: 95%; padding: 20px 10px; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Canvas for Fireworks -->
+    <canvas id="canvas"></canvas>
+
+    <!-- Main Card -->
+    <div class="container">
+        <img src="https://i.ibb.co/n8KNY4c0/happy-new-year-2026-2026.gif" alt="Goddess Laxmi" class="god-img">
+        <h1 id="greeting-text">Happy New Year</h1>
+        
+        <div class="input-group">
+            <p style="color: #ccc; font-size: 0.9rem;">Create your own greeting:</p>
+            <input type="text" id="user-name" placeholder="Enter your name here..." maxlength="30">
+            <button class="btn-ok" onclick="generateGreeting()">OK</button>
+        </div>
+
+        <div id="share-section">
+            <p style="margin-bottom: 5px;">Your link is ready:</p>
+            <input type="text" id="generated-link" class="share-link-box" readonly onclick="this.select()">
+            
+            <button class="btn-whatsapp" onclick="shareOnWhatsApp()">
+                <svg class="icon-wa" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+                    <path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.711 2.592 2.654-.696c1.005.572 1.903.97 3.015.969 3.194 0 5.75-2.58 5.751-5.761.001-3.187-2.765-5.957-5.96-5.957zm12.316 5.869c-.197-.568-.344-.925-.397-1.077-.184-.526-.459-1.042-.816-1.531-.383-.524-.847-.987-1.385-1.385-.503-.371-1.037-.655-1.584-.843-1.066-.367-2.18-.563-3.298-.565h-.006c-5.786.002-10.494 4.71-10.493 10.496 0 1.839.475 3.633 1.378 5.213l-1.465 5.351 5.474-1.436c1.528.833 3.262 1.272 5.006 1.273h.01c5.786 0 10.492-4.707 10.493-10.495-.001-1.921-.611-3.72-1.64-5.234l-1.277 1.278c.843 1.181 1.341 2.636 1.342 4.197 0 3.999-3.253 7.252-7.253 7.252h-.007c-1.378-.001-2.716-.395-3.868-1.127l-.377-.24-2.818.739.753-2.748-.235-.391c-.696-1.157-1.064-2.483-1.064-3.834 0-3.999 3.252-7.252 7.251-7.252 1.924 0 3.734.749 5.094 2.11 1.36 1.36 2.109 3.17 2.109 5.094 0 .285-.021.564-.06.84l1.328-1.328c.045-.298.072-.596.072-.897 0-1.124-.199-2.247-.577-3.328z"/>
+                </svg>
+                Share via WhatsApp
+            </button>
+        </div>
+    </div>
+
+    <!-- === AD CODE START HERE === -->
+    <div class="bottom-ad-container">
+        <script type="text/javascript">
+            atOptions = {
+                'key' : 'aa3bd8a4275b3e72956aaf5c2a286aa9',
+                'format' : 'iframe',
+                'height' : 50,
+                'width' : 320,
+                'params' : {}
+            };
+        </script>
+        <script type="text/javascript" src="https://www.highperformanceformat.com/aa3bd8a4275b3e72956aaf5c2a286aa9/invoke.js"></script>
+    </div>
+    <!-- === AD CODE END HERE === -->
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const params = new URLSearchParams(window.location.search);
+            const senderName = params.get('from');
+            const greetingElement = document.getElementById('greeting-text');
+
+            if (senderName) {
+                const safeName = senderName.replace(/</g, "&lt;").replace(/>/g, "&gt;");
+                greetingElement.innerHTML = `Happy New Year<br><span style="font-size:0.7em; color:#ffaa00">from ${safeName}</span>`;
+            } else {
+                greetingElement.innerText = "Happy New Year";
+            }
+        });
+
+        function generateGreeting() {
+            const nameInput = document.getElementById('user-name').value.trim();
+            if (!nameInput) {
+                alert("Please enter your name first!");
+                return;
+            }
+            const baseUrl = window.location.protocol + "//" + window.location.host + window.location.pathname;
+            const newUrl = `${baseUrl}?from=${encodeURIComponent(nameInput)}`;
+            const shareSection = document.getElementById('share-section');
+            const linkInput = document.getElementById('generated-link');
+            
+            linkInput.value = newUrl;
+            shareSection.style.display = 'block';
+            shareSection.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        async function shareOnWhatsApp() {
+            const link = document.getElementById('generated-link').value;
+            const name = document.getElementById('user-name').value;
+            const shareText = `See this special New Year greeting from ${name}! ✨ Open here:`;
+
+            if (navigator.share) {
+                try {
+                    await navigator.share({
+                        title: 'Festive Greeting',
+                        text: shareText,
+                        url: link
+                    });
+                } catch (err) {
+                    console.log('Error sharing:', err);
+                    window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(shareText + " " + link)}`, '_blank');
+                }
+            } else {
+                window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(shareText + " " + link)}`, '_blank');
+            }
+        }
+
+        const canvas = document.getElementById('canvas');
+        const ctx = canvas.getContext('2d');
+        let width, height;
+        let particles = [];
+
+        function resize() {
+            width = canvas.width = window.innerWidth;
+            height = canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resize);
+        resize();
+
+        class Particle {
+            constructor(x, y, color) {
+                this.x = x;
+                this.y = y;
+                this.color = color;
+                const angle = Math.random() * Math.PI * 2;
+                const speed = Math.random() * 4 + 1;
+                this.vx = Math.cos(angle) * speed;
+                this.vy = Math.sin(angle) * speed;
+                this.alpha = 1;
+                this.decay = Math.random() * 0.015 + 0.005;
+                this.gravity = 0.05;
+            }
+
+            update() {
+                this.vx *= 0.98;
+                this.vy *= 0.98;
+                this.vy += this.gravity;
+                this.x += this.vx;
+                this.y += this.vy;
+                this.alpha -= this.decay;
+            }
+
+            draw() {
+                ctx.save();
+                ctx.globalAlpha = this.alpha;
+                ctx.fillStyle = this.color;
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, 2, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+            }
+        }
+
+        function createFirework() {
+            const x = Math.random() * width;
+            const y = Math.random() * (height / 2);
+            const colors = ['#ff0000', '#00ff00', '#0000ff', '#ffff00', '#ff00ff', '#00ffff', '#ffa500'];
+            const color = colors[Math.floor(Math.random() * colors.length)];
+            for (let i = 0; i < 50; i++) {
+                particles.push(new Particle(x, y, color));
+            }
+        }
+
+        function loop() {
+            ctx.fillStyle = 'rgba(0, 0, 0, 0.2)';
+            ctx.fillRect(0, 0, width, height);
+            for (let i = particles.length - 1; i >= 0; i--) {
+                particles[i].update();
+                particles[i].draw();
+                if (particles[i].alpha <= 0) {
+                    particles.splice(i, 1);
+                }
+            }
+            requestAnimationFrame(loop);
+        }
+
+        loop();
+        createFirework(); 
+        createFirework(); 
+        setInterval(createFirework, 3000);
+    </script>
+</body>
+</html>
